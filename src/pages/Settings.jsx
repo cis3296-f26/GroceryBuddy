@@ -41,7 +41,9 @@ function Settings(){
     const [createdAt, setCreatedAt] = useState("");
     const [lastLogin, setLastLogin] = useState("");
     const [googleName, setGoogleName] = useState("");
-    const displayUserName = savedAnswers.name.charAt().toUpperCase() + savedAnswers.name.slice(1).toLowerCase() || "Not provided"
+    const displayUserName = savedAnswers.name
+        ? savedAnswers.name.charAt(0).toUpperCase() + savedAnswers.name.slice(1).toLowerCase()
+        : "Not provided"
     const displayFullName = googleName || "Not provided"
 
     useEffect(() => {
