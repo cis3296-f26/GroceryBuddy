@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useEffect } from "react";
-import { supabase } from '../supabase'
+import { supabase, useSession } from '../supabase'
+import { profileStore } from '../profile'
 import '../App.css'
 
 const questions = [
@@ -149,24 +149,25 @@ const questions = [
 
 function Onboarding() {
   const navigate = useNavigate()
-  const googleName = useLocation().state?.googleName
+  const location = useLocation()
+  const googleName = location.state?.googleName
   const fromGoogle = googleName !== undefined
+  const editMode = new URLSearchParams(location.search).get('mode') === 'edit'
+  const userId = useSession()?.user?.id
   const [step, setStep] = useState(fromGoogle ? 1 : 0)
-  const [answers, setAnswers] = useState(() => {
-    const savedAnswers = localStorage.getItem("groceryBuddyAnswers");
-    if(savedAnswers){
-      return JSON.parse(savedAnswers);
-    }
-   return fromGoogle ? { name: googleName } : {};
-
-  }
+  const [answers, setAnswers] = useState(
+    fromGoogle ? { name: googleName } : {},
   )
   const [units, setUnits] = useState({ height: 'cm', weight: 'lb' })
   const [details, setDetails] = useState({})
   const [error, setError] = useState('')
-  const [finished, setFinished] = useState(() => {
-    return new URLSearchParams(window.location.search).get("mode")==="edit";
-  });
+  const [finished, setFinished] = useState(editMode)
+  // Which account's saved answers have been fetched, and whether that failed.
+  const [loaded, setLoaded] = useState({ userId: null, error: '' })
+  const [attempt, setAttempt] = useState(0)
+  const [connected, setConnected] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const [editing, setEditing] = useState(false)
   const [warned, setWarned] = useState('')
   const heading = useRef(null)
@@ -246,8 +247,45 @@ function Onboarding() {
   }
 
   useEffect(() => {
-    localStorage.setItem("groceryBuddyAnswers", JSON.stringify(answers));
-  }, [answers]);
+    if (!userId) return
+    const controller = new AbortController()
+    profileStore.load(userId, { signal: controller.signal }).then((saved) => {
+      if (controller.signal.aborted) return
+      setAnswers((current) => ({ ...current, ...saved.answers }))
+      setDetails((current) => ({ ...current, ...saved.details }))
+      setUnits((current) => ({ ...current, ...saved.units }))
+      setConnected(saved.connected)
+      setLoaded({ userId, error: '' })
+    }).catch((loadError) => {
+      if (!controller.signal.aborted) setLoaded({ userId, error: loadError.message })
+    })
+    return () => controller.abort()
+  }, [userId, attempt])
+
+  const loading = Boolean(userId) && loaded.userId !== userId
+  // Editing without the saved answers would overwrite them with blanks.
+  const loadFailed = editMode && Boolean(loaded.error)
+
+  function leave() {
+    if (editMode) navigate('/settings')
+    else navigate('/dashboard', { state: { answers } })
+  }
+
+  async function confirm() {
+    setSaveError('')
+    setSaving(true)
+    try {
+      if (userId) await profileStore.save(userId, { answers, details, units })
+      if (fromGoogle) {
+        await supabase.auth.updateUser({ data: { onboarded: true } })
+      }
+    } catch (failure) {
+      setSaveError(failure.message)
+      setSaving(false)
+      return
+    }
+    leave()
+  }
 
   return (
     <div className="app-shell">
@@ -327,7 +365,28 @@ function Onboarding() {
           >
             <div style={{ width: `${progress}%` }} />
           </div>
-          {finished ? (
+          {loading ? (
+            <p role="status">Loading your answers…</p>
+          ) : loadFailed ? (
+            <div className="completion">
+              <p className="error" role="alert">
+                Your saved answers could not be loaded. {loaded.error}
+              </p>
+              <button
+                type="button"
+                className="primary"
+                onClick={() => {
+                  setLoaded({ userId: null, error: '' })
+                  setAttempt((count) => count + 1)
+                }}
+              >
+                Try again
+              </button>
+              <button type="button" className="skip" onClick={leave}>
+                Back to Settings
+              </button>
+            </div>
+          ) : finished ? (
             <div className="completion">
               <div className="eyebrow">
                 NICE TO MEET YOU,{' '}
@@ -379,17 +438,27 @@ function Onboarding() {
                   </div>
                 ))}
               </dl>
+              {!connected && (
+                <p>Your answers are saved on this device only for now.</p>
+              )}
+              {saveError && (
+                <p className="error" role="alert">
+                  Your answers were not saved. {saveError}
+                </p>
+              )}
               <button
+                type="button"
                 className="primary"
-                onClick={async () => {
-                  if (fromGoogle) {
-                    await supabase.auth.updateUser({ data: { onboarded: true } })
-                  }
-                  navigate('/dashboard', { state: { answers } })
-                }}
+                disabled={saving}
+                onClick={confirm}
               >
-                Confirm my answers
+                {saving ? 'Saving…' : 'Confirm my answers'}
               </button>
+              {saveError && (
+                <button type="button" className="skip" onClick={leave}>
+                  Continue without saving
+                </button>
+              )}
             </div>
           ) : (
             <form onSubmit={submit} className="question" key={q.id} noValidate>
