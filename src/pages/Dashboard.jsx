@@ -108,10 +108,10 @@ function Dashboard() {
   const todayCount = available.filter(item => freshness(item) === 'useToday').length
 
   return <div className="dash-shell">
-    <Sidebar setEditor={setEditor} signOut={signOut} addActive={Boolean(editor && !editor.item)} />
+    <Sidebar signOut={signOut} />
 
-    <main className="dash-main">
-      <div className="dash-top">
+    <main className="dash-main app-page">
+      <div className="dash-top app-page-header">
         <div>
           <h1 className="dash-title">{greeting()}{name ? `, ${name}` : ''}</h1>
           <p className="dash-subtitle">{loading ? 'Loading your groceries…' : error ? 'Your grocery inventory could not be loaded.' : `${todayCount} ${todayCount === 1 ? 'item needs' : 'items need'} you today.`}</p>

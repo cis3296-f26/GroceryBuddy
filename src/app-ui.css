@@ -1,0 +1,149 @@
+/* Shared visual rules for the signed-in application. */
+:root {
+  --app-ink: #183d31;
+  --app-muted: #648074;
+  --app-brand: #1e4d3a;
+  --app-surface: #f5f8f1;
+  --app-line: #e3e9df;
+  --app-radius: 20px;
+}
+.settings-layout.dash-shell { display: grid; }
+.dash-shell > .app-page {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  min-height: 100svh;
+  max-width: none;
+  margin: 0;
+  padding: 36px 32px 56px;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.app-page > :not(.delete-modal-overlay):not(.dash-modal-overlay) {
+  width: 100%;
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.app-page .app-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 80px;
+  gap: 20px;
+  padding: 0 0 24px;
+  margin-bottom: 24px;
+  border: 0;
+  border-bottom: 1px solid var(--app-line);
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: left;
+}
+.app-page-header > div:first-child { flex: 1 1 300px; }
+.app-page .app-page-header h1 {
+  margin: 0;
+  color: var(--app-brand);
+  font-size: clamp(28px, 2.6vw, 36px);
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  text-align: left;
+}
+.app-page .app-page-header p {
+  margin: 8px 0 0;
+  color: var(--app-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 400;
+  max-width: 640px;
+}
+.app-page h2 { font-size: 20px; line-height: 1.3; letter-spacing: -0.4px; }
+.app-page h3 { font-size: 16px; line-height: 1.4; }
+.app-page :is(.pw-card, .settings-card, .recipe-card) { border-radius: var(--app-radius); padding: 24px; }
+.app-page :is(.app-button, .dash-add, .sl-btn, .recipes-generate, :where(.pw-act-buttons) button, .settings-action) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--app-brand);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+}
+.app-page :is(.app-button-secondary, .sl-btn--ghost) { border-color: #d7e1d2; background: #fff; color: var(--app-brand); box-shadow: none; }
+.app-page .delete-action { background: #fff3f0; color: #a13b30; border-color: #efccc6; }
+.app-page .pw-act-buttons .is-ghost { background: transparent; color: #fff; border-color: #92ae9f; box-shadow: none; }
+.app-page button:disabled { opacity: .45; cursor: not-allowed; }
+.app-page button:not(:disabled):hover { filter: brightness(.97); }
+.app-page :is(button, a, input, select, textarea):focus-visible { outline: 3px solid #94b764; outline-offset: 3px; }
+.app-page :is(.app-notice, .recipes-error, .recipes-status, .sl-notice) { padding: 14px 16px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+.app-notice { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #edf2e7; margin-bottom: 20px; }
+.app-page :is(.app-notice-error, .recipes-error) { background: #fff2ee; color: #963c30; }
+.app-page .dash-tools { gap: 10px; flex-wrap: wrap; }
+.app-page .dash-search { min-height: 42px; padding: 10px 16px; font-size: 14px; border-radius: 12px; max-width: 100%; }
+.app-page .settings-content { gap: 16px; }
+.app-page .settings-item { padding: 16px 0; gap: 16px; }
+.app-page .settings-item-text strong { font-size: 16px; }
+.app-page .settings-item-text small { font-size: 14px; color: var(--app-muted); }
+.app-page .settings-card h2 { margin: 0 0 16px; }
+.app-page .recipes-empty h2, .app-page .sl-empty h2 { font-size: 22px; }
+@media (max-width: 800px) {
+  .dash-shell > .app-page { padding: 24px 20px 40px; }
+  .app-page .app-page-header { gap: 16px; padding-bottom: 20px; margin-bottom: 20px; }
+}
+@media (max-width: 480px) {
+  .dash-shell > .app-page { padding: 20px 14px 32px; }
+  .app-page .app-page-header > div:first-child { flex-basis: 100%; }
+  .app-page :is(.pw-card, .settings-card, .recipe-card) { padding: 18px; }
+  .app-page .dash-tools { width: 100%; }
+  .app-page .dash-search { flex: 1; width: 140px; }
+}
+
+.app-page .settings-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.app-page .settings-account-actions .settings-action {
+  width: auto;
+  min-width: 140px;
+  margin: 0;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  .app-page .settings-action-buttons .settings-action { flex: 1 1 140px; }
+}
+
+/* Grocery dialog: compact top spacing and balanced pill actions. */
+.app-page .dash-editor-actions {
+  justify-content: center;
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.app-page .dash-editor-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 130px;
+  min-height: 44px;
+  padding: 11px 24px;
+  border-radius: 999px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+}

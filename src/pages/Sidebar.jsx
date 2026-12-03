@@ -4,15 +4,15 @@ import { supabase } from '../supabase'
 import '../App.css'
 import './Dashboard.css'
 
-const NAV_ITEMS = ['Dashboard', 'Add item', 'Shopping list', 'Recipe ideas', 'Prior Wastes', 'Settings']
+const NAV_ITEMS = ['Dashboard', 'Shopping list', 'Recipe ideas', 'Prior wastes', 'Settings']
 const ROUTES = {
   'Dashboard': '/dashboard',
   'Shopping list': '/shoppinglist',
   'Recipe ideas': '/recipes',
-  'Prior Wastes': '/priorwastes',
+  'Prior wastes': '/priorwastes',
   'Settings': '/settings'
 }
-const LIVE_ITEMS = ['Dashboard', 'Add item', 'Shopping list', 'Recipe ideas', 'Prior Wastes', 'Settings']
+const LIVE_ITEMS = ['Dashboard', 'Shopping list', 'Recipe ideas', 'Prior wastes', 'Settings']
 const STORAGE_KEY = 'gb_sidebar_collapsed'
 
 function readCollapsed() {
@@ -32,7 +32,7 @@ function Chevron({ direction }) {
   )
 }
 
-function Sidebar({ setEditor, signOut, addActive = false }) {
+function Sidebar({ signOut }) {
   const navigate = useNavigate()
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const path = window.location.pathname
@@ -54,11 +54,7 @@ function Sidebar({ setEditor, signOut, addActive = false }) {
   }
 
   function open(label) {
-    if (label === 'Add item') {
-      // Off the dashboard there is no editor to open, so go there and open it.
-      if (setEditor) setEditor({ item: null })
-      else navigate('/dashboard', { state: { openEditor: true } })
-    } else if (ROUTES[label]) {
+    if (ROUTES[label]) {
       navigate(ROUTES[label])
     }
   }
@@ -84,11 +80,7 @@ function Sidebar({ setEditor, signOut, addActive = false }) {
 
       <nav className="dash-nav" aria-label="Dashboard">
         {NAV_ITEMS.map(label => {
-          // "Add item" is not a page: it is active while the add form is open,
-          // and the Dashboard link then steps back so only one item is highlighted.
-          const current = label === 'Add item'
-            ? addActive
-            : ROUTES[label] === path && !(label === 'Dashboard' && addActive)
+          const current = ROUTES[label] === path
           return (
             <button
               type="button"
