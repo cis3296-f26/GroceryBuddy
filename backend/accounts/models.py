@@ -22,3 +22,10 @@ class SupabaseIdentity(models.Model):
         related_name="supabase_identity",
     )
     subject = models.UUIDField(unique=True)
+
+
+class GroceryProfile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="grocery_profile")
+    answers = models.JSONField(default=dict)
+    units = models.JSONField(default=dict)
+    details = models.JSONField(default=dict)
