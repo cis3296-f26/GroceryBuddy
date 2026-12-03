@@ -27,6 +27,16 @@ function Dashboard() {
   const [editor, setEditor] = useState(state?.openEditor ? { item: null } : null)
   const [busyId, setBusyId] = useState(null)
   const [actionError, setActionError] = useState('')
+  const [finish, setFinish] = useState(null)
+  const [finishQuantity, setFinishQuantity] = useState('1')
+  const finishRequest = useRef(null)
+
+  function openFinish(item, outcome) {
+    setActionError('')
+    setFinish({ item, outcome })
+    setFinishQuantity(String(item.quantity))
+    finishRequest.current = null
+  }
   const editorRef = useRef(null)
   const { items, loading, error } = inventory
 
@@ -63,13 +73,26 @@ function Dashboard() {
     setEditor(null)
   }
 
-  async function remove(item) {
+  async function completeItem(event) {
+    event.preventDefault()
+    const { item, outcome } = finish
+    const quantity = Number(finishQuantity)
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > item.quantity) {
+      setActionError('Enter a whole quantity within the amount remaining.')
+      return
+    }
     setBusyId(item.id)
     setActionError('')
+    const signature = `${item.id}:${outcome}:${quantity}`
+    if (finishRequest.current?.signature !== signature) {
+      finishRequest.current = { signature, request_id: crypto.randomUUID() }
+    }
     try {
-      await api(`inventory/items/${item.id}/`, { method: 'DELETE' })
-      setInventory(previous => ({ ...previous, items: previous.items.filter(existing => existing.id !== item.id) }))
-      if (editor?.item?.id === item.id) setEditor(null)
+      await api(`inventory/items/${item.id}/finish/`, { method: 'POST', body: {
+        outcome, quantity, request_id: finishRequest.current.request_id,
+      } })
+      setFinish(null)
+      retry()
     } catch (error) { setActionError(error.message) }
     finally { setBusyId(null) }
   }
@@ -102,6 +125,13 @@ function Dashboard() {
       {loading && <p role="status">Loading groceries…</p>}
       {error && <p role="alert">{error} <button type="button" onClick={retry}>Retry</button></p>}
       {actionError && <p role="alert">{actionError}</p>}
+      {finish && <div className="delete-modal-overlay"><form className="delete-modal" role="dialog" aria-modal="true" aria-label={`Mark ${finish.item.name} ${finish.outcome}`} onSubmit={completeItem}>
+        <h2>Mark {finish.item.name} {finish.outcome}</h2>
+        <label>Quantity (of {finish.item.quantity}) <input autoFocus type="number" min="1" max={finish.item.quantity} step="1" value={finishQuantity} disabled={busyId !== null} onChange={event => setFinishQuantity(event.target.value)} /></label>
+        {actionError && <p role="alert">{actionError}</p>}
+        <button type="button" disabled={busyId !== null} onClick={() => setFinish(null)}>Cancel</button>
+        <button type="submit" disabled={busyId !== null}>{busyId !== null ? 'Saving…' : 'Confirm'}</button>
+      </form></div>}
       {/* <div ref={editorRef} className="dash-editor-slot">
         {editor && <div className="dash-editor-slide" key={editor.item?.id || 'new'}>
           <GroceryForm item={editor.item} onSave={save} onCancel={() => setEditor(null)} />
@@ -138,8 +168,8 @@ function Dashboard() {
               </div>
               <div className="dash-card-actions">
                 <button type="button" className="dash-used" disabled={busyId !== null} onClick={() => setEditor({ item })} aria-label={`Edit ${item.name}`}>Edit</button>
-                <button type="button" className="dash-used" disabled={busyId !== null} onClick={() => remove(item)} aria-label={`Mark ${item.name} used`}>Used</button>
-                <button type="button" className="dash-tossed" disabled={busyId !== null} onClick={() => remove(item)} aria-label={`Mark ${item.name} tossed`}>{busyId === item.id ? 'Removing…' : 'Tossed'}</button>
+                <button type="button" className="dash-used" disabled={busyId !== null} onClick={() => openFinish(item, 'used')} aria-label={`Mark ${item.name} used`}>Used</button>
+                <button type="button" className="dash-tossed" disabled={busyId !== null} onClick={() => openFinish(item, 'tossed')} aria-label={`Mark ${item.name} tossed`}>{busyId === item.id ? 'Removing…' : 'Tossed'}</button>
               </div>
             </article>)}
           </section>
