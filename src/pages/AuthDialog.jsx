@@ -49,6 +49,27 @@ function AuthDialog({ mode, onModeChange, onClose }) {
     }
   }
 
+  async function forgotPassword() {
+    setError('')
+    setNotice('')
+    if (!email.trim()) {
+      setError('Enter your email above first.')
+      return
+    }
+    setBusy(true)
+    try {
+      const { error: failure } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      })
+      if (failure) setError(failure.message)
+      else setNotice('If that email has an account, a reset link is on its way.')
+    } catch {
+      setError('Could not reach the sign-in service. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   function switchMode() {
     setError('')
     setNotice('')
@@ -81,6 +102,11 @@ function AuthDialog({ mode, onModeChange, onClose }) {
           {busy ? 'Please wait…' : `${verb} with email`}
         </button>
       </form>
+      {!signingUp && (
+        <p className="auth-switch">
+          <button type="button" disabled={busy} onClick={forgotPassword}>Forgot password?</button>
+        </p>
+      )}
       <p className="auth-switch">
         {signingUp ? 'Already have an account?' : 'New here?'}{' '}
         <button type="button" onClick={switchMode}>{signingUp ? 'Sign in' : 'Sign up'}</button>

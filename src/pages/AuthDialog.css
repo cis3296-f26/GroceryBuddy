@@ -104,3 +104,7 @@
   color: #1e4d3a;
   text-decoration: underline;
 }
+
+.auth-page {
+  margin: 80px auto;
+}
