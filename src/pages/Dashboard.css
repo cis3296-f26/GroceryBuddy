@@ -514,3 +514,24 @@
     flex-direction: column;
   }
 }
+
+/* Preserve the board layout during the first inventory request. */
+.dash-skeleton {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(100deg, #e8eee3 20%, #f5f8f1 45%, #e8eee3 70%);
+  background-size: 240% 100%;
+  animation: dash-skeleton-shimmer 1.7s ease-in-out infinite;
+}
+.app-page-header .dash-skeleton-subtitle { width: 210px; max-width: 100%; height: 16px; margin-top: 12px; }
+.dash-skeleton-card { padding: 18px; pointer-events: none; }
+.dash-skeleton-top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.dash-skeleton-top > div { flex: 1; min-width: 0; }
+.dash-skeleton-icon { width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0; }
+.dash-skeleton-title { height: 16px; width: 70%; margin-bottom: 10px; }
+.dash-skeleton-line { height: 11px; width: 100%; margin-top: 10px; }
+.dash-skeleton-short { width: 65%; }
+.dash-skeleton-actions { display: flex; gap: 8px; margin-top: 22px; }
+.dash-skeleton-actions > span { height: 30px; flex: 1; border-radius: 8px; }
+@keyframes dash-skeleton-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .dash-skeleton { animation: none; } }
