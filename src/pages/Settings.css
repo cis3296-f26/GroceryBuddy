@@ -135,6 +135,11 @@
     border-bottom: none;
 }
 
+.settings-account-actions button:disabled{
+    opacity: 0.6;
+    cursor: default;
+}
+
 .logout-action{
     color: #477A58;
 }

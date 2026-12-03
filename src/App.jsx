@@ -12,7 +12,7 @@ import { useAuth } from './supabase'
 import './App.css'
 
 const PAGE_ORDER = ['/', '/onboarding', '/dashboard']
-const SIDEBAR_PAGES = ['/dashboard', '/shoppinglist', '/recipes', '/priorwastes']
+const SIDEBAR_PAGES = ['/dashboard', '/shoppinglist', '/recipes', '/priorwastes', '/settings']
 const SLIDE_MS = 500
 
 function PageRoutes({ location }) {
