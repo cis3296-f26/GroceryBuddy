@@ -24,7 +24,7 @@ function PageRoutes({ location }) {
       <Route path="/dashboard" element={session ? <Dashboard key={session.user.id} /> : <Navigate to="/" replace />} />
       <Route path="/auth/callback" element={<AuthCallback />} />
       <Route path="/shoppinglist" element={<ShoppingList/>}/>
-      <Route path="/priorwastes" element={session ? <PriorWastes /> : <Navigate to="/" replace />} />
+      <Route path="/priorwastes" element={session ? <PriorWastes key={session.user.id} /> : <Navigate to="/" replace />} />
       <Route path="/recipes" element={session ? <Recipes /> : <Navigate to="/" replace />} />
       <Route path="/settings" element={session ? <Settings /> : <Navigate to="/" replace />} />
     </Routes>
