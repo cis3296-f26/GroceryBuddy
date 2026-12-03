@@ -1,7 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from 'react'
-import { supabase, useSession } from '../supabase'
-import { profileStore } from '../profile'
+import { supabase } from '../supabase'
+import { api } from '../api'
+import { signOutAccount, deleteAccount } from '../account'
 import Sidebar from "../pages/Sidebar";
 import "./Settings.css"
 
@@ -33,22 +34,28 @@ function Settings(){
     ];
     const [showPersonalInfo, setShowPersonalInfo] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const userId = useSession()?.user?.id
-    const [profile, setProfile] = useState({ status: "loading", name: "", connected: true })
-    const [signingOut, setSigningOut] = useState(false)
-    const [deleting, setDeleting] = useState(false)
-    const [signOutError, setSignOutError] = useState("")
-    const [deleteError, setDeleteError] = useState("")
+    const [savedAnswers, setSavedAnswers] = useState({});
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    async function accountAction(action) {
+        setBusy(true); setError('');
+        try { await action(); navigate('/', { replace: true }); }
+        catch (err) { setError(err.message); }
+        finally { setBusy(false); }
+    }
+    useEffect(() => {
+        let active = true;
+        api('accounts/profile/').then(profile => { if (active) setSavedAnswers(profile.answers); })
+            .catch(err => { if (active) setError(err.message); });
+        return () => { active = false; };
+    }, []);
     const [userEmail, setUserEmail] = useState("");
     const [createdAt, setCreatedAt] = useState("");
     const [lastLogin, setLastLogin] = useState("");
     const [googleName, setGoogleName] = useState("");
-    const displayUserName =
-        profile.status === "loading" ? "Loading…"
-        : profile.status === "error" ? "Could not load"
-        : profile.name
-            ? profile.name.charAt(0).toUpperCase() + profile.name.slice(1).toLowerCase()
-            : "Not provided"
+    const displayUserName = savedAnswers.name
+        ? savedAnswers.name.charAt(0).toUpperCase() + savedAnswers.name.slice(1).toLowerCase()
+        : "Not provided"
     const displayFullName = googleName || "Not provided"
 
     useEffect(() => {
@@ -56,7 +63,7 @@ function Settings(){
             const{ data, error } = await supabase.auth.getUser();
 
             if(error) {
-                console.error("Could not get user: ", error.message);
+                setError("Could not load account details. Please try again.");
                 return;
             }
             setUserEmail(data.user?.email || "");
@@ -69,57 +76,19 @@ function Settings(){
         }
         getUserEmail();
     }, []);
-
-    useEffect(() => {
-        if (!userId) return
-        const controller = new AbortController()
-        profileStore.load(userId, { signal: controller.signal }).then(({ answers, connected }) => {
-            if (!controller.signal.aborted) setProfile({ status: "ready", name: answers.name || "", connected })
-        }).catch(() => {
-            if (!controller.signal.aborted) setProfile({ status: "error", name: "", connected: true })
-        })
-        return () => controller.abort()
-    }, [userId]);
-
-    async function signOut() {
-        setSignOutError("")
-        setSigningOut(true)
-        const { error } = await supabase.auth.signOut()
-        if (error) {
-            setSignOutError("Could not sign out. Please try again.")
-            setSigningOut(false)
-        }
-    }
-
-    async function deleteAccount() {
-        setDeleteError("")
-        setDeleting(true)
-        try {
-            await profileStore.deleteAccount(userId)
-        } catch (error) {
-            setDeleteError(error.message)
-            setDeleting(false)
-            return
-        }
-        // The account is gone, so only this browser's session needs clearing.
-        await supabase.auth.signOut({ scope: "local" })
-        navigate("/", { replace: true })
-    }
     return (
-        <div className="settings-layout">
-            <Sidebar signOut={signOut} />
-            <main className="settings-main">
-                <div className="settings-header">
-                    <h1>Settings</h1>
-                    <p>Manage your account and GroceryBuddy experience</p>
+        <div className="settings-layout dash-shell">
+            <Sidebar signOut={() => accountAction(signOutAccount)} />
+            <main className="settings-main app-page">
+                <div className="settings-header app-page-header">
+                    <div>
+                        <h1>Settings</h1>
+                        <p>Manage your account and GroceryBuddy experience</p>
+                    </div>
                 </div>
 
                 <div className="settings-content">
-                    {profile.status === "ready" && !profile.connected && (
-                        <p className="settings-notice" role="status">
-                            Your grocery profile is saved on this device only for now.
-                        </p>
-                    )}
+                    {error && <p role="alert">{error}</p>}
                     {settingsSections.map((section) => (
                         <section className="settings-card" key={section.title}>
                             <h2>{section.title}</h2>
@@ -181,41 +150,35 @@ function Settings(){
                     <section className="settings-card settings-account-actions">
                         <h2>Account Actions</h2>
 
+                        <div className="settings-action-buttons">
                         <button className="settings-action logout-action"
-                        type="button"
-                        disabled={signingOut}
-                        onClick={signOut}>
-                            {signingOut ? "Signing out…" : "Sign Out"}
-                        </button>
+                        type="button" disabled={busy} onClick={() => accountAction(signOutAccount)}>Sign Out</button>
                         <button className="settings-action delete-action"
                         type="button"
-                        onClick={() => { setDeleteError(""); setShowDeleteModal(true) }}>
+                        disabled={busy} onClick={() => setShowDeleteModal(true)}>
                             Delete Account
                         </button>
-                        {signOutError && <p className="settings-error" role="alert">{signOutError}</p>}
+                        </div>
                         {showDeleteModal && (
                             <div className="delete-modal-overlay">
                                 <div className="delete-modal">
                                     <h2>Delete your Account?</h2>
+                                    {error && <p role="alert">{error}</p>}
                                     <p>
                                         Are you sure you want to delete your account? 
                                         This is permanent and cannot be undone. 
                                     </p>
-                                    {deleteError && <p className="settings-error" role="alert">{deleteError}</p>}
                                     <div className="delete-modal-buttons">
                                         <button
-                                        type="button"
                                         className="cancel-delete-button"
-                                        disabled={deleting}
+                                        disabled={busy}
                                         onClick={() => setShowDeleteModal(false)}
                                         >Cancel
                                         </button>
                                         <button
-                                        type="button"
                                         className="confirm-delete-button"
-                                        disabled={deleting || !userId}
-                                        onClick={deleteAccount}>
-                                            {deleting ? "Deleting…" : "Delete Account"}
+                                        disabled={busy}
+                                        onClick={() => accountAction(deleteAccount)}> {busy ? 'Deleting…' : 'Delete Account'}
                                         </button>
                                     </div>
                                 </div>

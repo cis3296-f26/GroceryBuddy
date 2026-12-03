@@ -240,3 +240,23 @@ only the authenticated user's active inventory, excludes items past their use-by
 date, and shares the generation throttle and error handling above. General
 questions work with empty inventory. Chat history stays in the current page;
 it is sent as conversational context and is not saved by the backend.
+
+## Grocery activity and Prior Wastes
+
+New inventory entries record an immutable `purchased` snapshot. `POST /api/inventory/items/<id>/finish/` accepts `outcome` (`used` or `tossed`), a positive integer `quantity`, and a UUID `request_id`. The server locks the item, checks remaining quantity, and saves the outcome and deduction in one transaction. Retrying the same request ID returns the existing event; changing its payload is rejected. Fully consumed entries remain at zero quantity and are hidden from active inventory. Inventory edits are corrections, not new purchases; add a new entry for a new purchase. Direct DELETE records `removed`, which is excluded from Used/Tossed metrics.
+
+`GET /api/inventory/history/?page=1` returns 25 current-user events per page. `GET /api/inventory/summary/?period=month` returns quantity totals, waste share, category breakdowns, frequent purchases, and waste change versus the previous equal-length period. Supported periods are week/month/quarter/year: rolling 7/30/90/365 UTC calendar days including today. Percentages with no denominator or previous waste baseline are null. Units are grocery counts, not weight or money. Mixed package sizes are not normalized.
+
+History starts when this migration and application code are deployed. Existing inventory can generate future outcomes; earlier purchases and deleted outcomes are not reconstructed. Account deletion cascades to activity records. Shopping generation uses up to the latest 100 current-user Used/Tossed events and supports empty inventory when outcome history exists. Apply the inventory migration before deploying the new frontend.
+## Settings API
+
+Settings uses Supabase bearer authentication and private/no-store responses:
+
+- `GET /api/accounts/profile/` reads the current user's grocery profile.
+- `PATCH /api/accounts/profile/` saves `answers`, `units`, and `details` objects, with server validation.
+- `POST /api/accounts/signout/` revokes Supabase refresh sessions globally; the frontend then clears its local session. Already issued access tokens expire on their normal schedule.
+- `DELETE /api/accounts/delete/` requires `{"confirmation":"DELETE"}` and deletes the authenticated Supabase user and their Django data.
+
+Apply migrations on deployment. Set `SUPABASE_SERVICE_ROLE_KEY` on Render only for account deletion; never use a `VITE_` variable or commit the key. Without it deletion returns 503 and preserves the account. Supabase deletion and the database transaction cannot be committed atomically: a database commit failure after successful remote deletion requires operator cleanup. Provider failures preserve local data.
+
+Old shared `groceryBuddyAnswers` browser data is not automatically imported because its owner and measurement units cannot be determined. Users must re-enter those preferences once. Profile edits persist when **Confirm my answers** succeeds.

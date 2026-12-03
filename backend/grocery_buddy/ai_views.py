@@ -22,15 +22,15 @@ class GenerationView(APIView):
     throttle_classes = (GenerationThrottle,)
     http_method_names = ["post", "options"]
 
-    def inventory(self, request):
+    def inventory(self, request, allow_empty=False):
         # Derive ingredients and ownership from the database, never request data.
         if request.data != {}:
             raise ValidationError("Send an empty JSON object; groceries come from your inventory.")
         items = list(GroceryItem.objects.filter(
-            user=request.user, quantity__gt=0,
+                        user=request.user, quantity__gt=0, status="available",
         ).order_by("id")[:101])
         if len(items) > 100:
             raise ValidationError("AI generation supports up to 100 active grocery items.")
-        if not items:
+        if not items and not allow_empty:
             raise ValidationError("Add groceries before requesting suggestions.")
         return items

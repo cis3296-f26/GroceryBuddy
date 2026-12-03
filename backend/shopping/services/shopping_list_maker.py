@@ -4,7 +4,7 @@ FOOD_TYPES = ["Fruit", "Vegetable", "Grain", "Protein", "Dairy", "Eggs", "Seafoo
 
 def format_history(history):
     return "\n".join(
-        f"- {item['name']} ({item['category']}): bought {item['purchase_date']}, finished {item['finished_date']}, {item['outcome']}"
+        f"- {item['name']} ({item['category']}): bought {item['purchase_date']}, finished {item['finished_date']}, {item['outcome']}, quantity {item.get('quantity', 1)}"
         for item in history
     )
 
