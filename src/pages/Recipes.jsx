@@ -48,8 +48,8 @@ function Recipes() {
   return (
     <div className="dash-shell">
       <Sidebar />
-      <main className="recipes-page">
-        <header className="recipes-heading">
+      <main className="recipes-page app-page">
+        <header className="recipes-heading app-page-header">
           <div>
             <h1>Recipe ideas</h1>
             <p>Quick meals built from what is in your fridge, starting with what expires first.</p>

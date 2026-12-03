@@ -156,8 +156,8 @@ export default function ShoppingList() {
   return (
     <div className="dash-shell">
       <Sidebar />
-      <main className={`shopping-page${shopMode ? ' shopping-page--shop' : ''}`}>
-        <header className="sl-heading">
+      <main className={`shopping-page app-page${shopMode ? ' shopping-page--shop' : ''}`}>
+        <header className="sl-heading app-page-header">
           <div>
             <h1>{shopMode ? 'Shopping now' : 'Shopping list'}</h1>
             <p>

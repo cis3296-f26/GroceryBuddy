@@ -77,12 +77,14 @@ function Settings(){
         getUserEmail();
     }, []);
     return (
-        <div className="settings-layout">
+        <div className="settings-layout dash-shell">
             <Sidebar signOut={() => accountAction(signOutAccount)} />
-            <main className="settings-main">
-                <div className="settings-header">
-                    <h1>Settings</h1>
-                    <p>Manage your account and GroceryBuddy experience</p>
+            <main className="settings-main app-page">
+                <div className="settings-header app-page-header">
+                    <div>
+                        <h1>Settings</h1>
+                        <p>Manage your account and GroceryBuddy experience</p>
+                    </div>
                 </div>
 
                 <div className="settings-content">
@@ -148,6 +150,7 @@ function Settings(){
                     <section className="settings-card settings-account-actions">
                         <h2>Account Actions</h2>
 
+                        <div className="settings-action-buttons">
                         <button className="settings-action logout-action"
                         type="button" disabled={busy} onClick={() => accountAction(signOutAccount)}>Sign Out</button>
                         <button className="settings-action delete-action"
@@ -155,6 +158,7 @@ function Settings(){
                         disabled={busy} onClick={() => setShowDeleteModal(true)}>
                             Delete Account
                         </button>
+                        </div>
                         {showDeleteModal && (
                             <div className="delete-modal-overlay">
                                 <div className="delete-modal">
