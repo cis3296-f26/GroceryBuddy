@@ -135,18 +135,6 @@
     border-bottom: none;
 }
 
-.settings-account-actions .settings-error{
-    color: #A32F2F;
-    font-size: 14px;
-    margin: 10px 5px;
-}
-
-.settings-notice{
-    margin: 0;
-    color: #6B7A66;
-    font-size: 14px;
-}
-
 .settings-account-actions button:disabled{
     opacity: 0.6;
     cursor: default;
