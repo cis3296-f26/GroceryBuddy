@@ -1,9 +1,9 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from 'react'
-import { supabase, useSession } from '../supabase'
+import { supabase } from '../supabase'
+import { api } from '../api'
+import { signOutAccount, deleteAccount } from '../account'
 import Sidebar from "../pages/Sidebar";
-import Onboarding from '../pages/Onboarding.jsx'
 import "./Settings.css"
 
 function Settings(){
@@ -34,9 +34,21 @@ function Settings(){
     ];
     const [showPersonalInfo, setShowPersonalInfo] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const savedAnswers = JSON.parse(
-        localStorage.getItem("groceryBuddyAnswers") || "{}"
-    )
+    const [savedAnswers, setSavedAnswers] = useState({});
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    async function accountAction(action) {
+        setBusy(true); setError('');
+        try { await action(); navigate('/', { replace: true }); }
+        catch (err) { setError(err.message); }
+        finally { setBusy(false); }
+    }
+    useEffect(() => {
+        let active = true;
+        api('accounts/profile/').then(profile => { if (active) setSavedAnswers(profile.answers); })
+            .catch(err => { if (active) setError(err.message); });
+        return () => { active = false; };
+    }, []);
     const [userEmail, setUserEmail] = useState("");
     const [createdAt, setCreatedAt] = useState("");
     const [lastLogin, setLastLogin] = useState("");
@@ -51,7 +63,7 @@ function Settings(){
             const{ data, error } = await supabase.auth.getUser();
 
             if(error) {
-                console.error("Could not get user: ", error.message);
+                setError("Could not load account details. Please try again.");
                 return;
             }
             setUserEmail(data.user?.email || "");
@@ -66,7 +78,7 @@ function Settings(){
     }, []);
     return (
         <div className="settings-layout">
-            <Sidebar />
+            <Sidebar signOut={() => accountAction(signOutAccount)} />
             <main className="settings-main">
                 <div className="settings-header">
                     <h1>Settings</h1>
@@ -74,6 +86,7 @@ function Settings(){
                 </div>
 
                 <div className="settings-content">
+                    {error && <p role="alert">{error}</p>}
                     {settingsSections.map((section) => (
                         <section className="settings-card" key={section.title}>
                             <h2>{section.title}</h2>
@@ -136,16 +149,17 @@ function Settings(){
                         <h2>Account Actions</h2>
 
                         <button className="settings-action logout-action"
-                        type="button">Sign Out</button>
+                        type="button" disabled={busy} onClick={() => accountAction(signOutAccount)}>Sign Out</button>
                         <button className="settings-action delete-action"
                         type="button"
-                        onClick={() => setShowDeleteModal(true)}>
+                        disabled={busy} onClick={() => setShowDeleteModal(true)}>
                             Delete Account
                         </button>
                         {showDeleteModal && (
                             <div className="delete-modal-overlay">
                                 <div className="delete-modal">
                                     <h2>Delete your Account?</h2>
+                                    {error && <p role="alert">{error}</p>}
                                     <p>
                                         Are you sure you want to delete your account? 
                                         This is permanent and cannot be undone. 
@@ -153,15 +167,14 @@ function Settings(){
                                     <div className="delete-modal-buttons">
                                         <button
                                         className="cancel-delete-button"
+                                        disabled={busy}
                                         onClick={() => setShowDeleteModal(false)}
                                         >Cancel
                                         </button>
                                         <button
                                         className="confirm-delete-button"
-                                        onClick={() => {
-                                            setShowDeleteModal(false);
-                                        
-                                        }}>Delete Account
+                                        disabled={busy}
+                                        onClick={() => accountAction(deleteAccount)}> {busy ? 'Deleting…' : 'Delete Account'}
                                         </button>
                                     </div>
                                 </div>

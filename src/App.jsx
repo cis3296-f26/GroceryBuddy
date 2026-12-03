@@ -20,7 +20,7 @@ function PageRoutes({ location }) {
   return (
     <Routes location={location}>
       <Route path="/" element={<Landing />} />
-      <Route path="/onboarding" element={<Onboarding />} />
+      <Route path="/onboarding" element={<Onboarding key={session?.user?.id || 'signed-out'} />} />
       <Route path="/dashboard" element={session ? <Dashboard key={session.user.id} /> : <Navigate to="/" replace />} />
       <Route path="/auth/callback" element={<AuthCallback />} />
       <Route path="/shoppinglist" element={<ShoppingList/>}/>

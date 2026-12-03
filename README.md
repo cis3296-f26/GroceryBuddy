@@ -240,3 +240,16 @@ only the authenticated user's active inventory, excludes items past their use-by
 date, and shares the generation throttle and error handling above. General
 questions work with empty inventory. Chat history stays in the current page;
 it is sent as conversational context and is not saved by the backend.
+
+## Settings API
+
+Settings uses Supabase bearer authentication and private/no-store responses:
+
+- `GET /api/accounts/profile/` reads the current user's grocery profile.
+- `PATCH /api/accounts/profile/` saves `answers`, `units`, and `details` objects, with server validation.
+- `POST /api/accounts/signout/` revokes Supabase refresh sessions globally; the frontend then clears its local session. Already issued access tokens expire on their normal schedule.
+- `DELETE /api/accounts/delete/` requires `{"confirmation":"DELETE"}` and deletes the authenticated Supabase user and their Django data.
+
+Apply migrations on deployment. Set `SUPABASE_SERVICE_ROLE_KEY` on Render only for account deletion; never use a `VITE_` variable or commit the key. Without it deletion returns 503 and preserves the account. Supabase deletion and the database transaction cannot be committed atomically: a database commit failure after successful remote deletion requires operator cleanup. Provider failures preserve local data.
+
+Old shared `groceryBuddyAnswers` browser data is not automatically imported because its owner and measurement units cannot be determined. Users must re-enter those preferences once. Profile edits persist when **Confirm my answers** succeeds.

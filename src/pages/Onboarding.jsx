@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useEffect } from "react";
-import { supabase } from '../supabase'
+import { supabase, useSession } from '../supabase'
+import { api } from '../api'
 import '../App.css'
 
 const questions = [
@@ -152,15 +153,12 @@ function Onboarding() {
   const googleName = useLocation().state?.googleName
   const fromGoogle = googleName !== undefined
   const [step, setStep] = useState(fromGoogle ? 1 : 0)
-  const [answers, setAnswers] = useState(() => {
-    const savedAnswers = localStorage.getItem("groceryBuddyAnswers");
-    if(savedAnswers){
-      return JSON.parse(savedAnswers);
-    }
-   return fromGoogle ? { name: googleName } : {};
-
-  }
-  )
+  const session = useSession()
+  const userId = session?.user?.id
+  const [answers, setAnswers] = useState({})
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [profileLoaded, setProfileLoaded] = useState(false)
   const [units, setUnits] = useState({ height: 'cm', weight: 'lb' })
   const [details, setDetails] = useState({})
   const [error, setError] = useState('')
@@ -246,8 +244,34 @@ function Onboarding() {
   }
 
   useEffect(() => {
-    localStorage.setItem("groceryBuddyAnswers", JSON.stringify(answers));
-  }, [answers]);
+    if (!userId) return
+    let active = true
+    api('accounts/profile/').then(profile => {
+      if (!active) return
+      setAnswers(Object.keys(profile.answers).length ? profile.answers : { name: googleName || '' })
+      setUnits({ height: 'cm', weight: 'lb', ...profile.units })
+      setDetails(profile.details)
+      setProfileLoaded(true)
+      setLoading(false)
+    }).catch(err => { if (active) { setError(err.message); setLoading(false) } })
+    return () => { active = false }
+  }, [userId, googleName])
+
+  async function saveProfile() {
+    setSaving(true); setError('')
+    try {
+      await api('accounts/profile/', { method: 'PATCH', body: { answers, units, details } })
+      const { error: authError } = await supabase.auth.updateUser({ data: { onboarded: true } })
+      if (authError) throw authError
+      localStorage.removeItem('groceryBuddyAnswers')
+      navigate('/dashboard', { state: { answers } })
+    } catch (err) { setError(err.message) }
+    finally { setSaving(false) }
+  }
+
+  if (!session) return <p>Please sign in to edit your grocery profile. <a href="/">Go to sign in</a></p>
+  if (loading) return <p role="status">Loading your grocery profile…</p>
+  if (!profileLoaded) return <div role="alert">{error} <button onClick={() => window.location.reload()}>Retry</button></div>
 
   return (
     <div className="app-shell">
@@ -342,6 +366,7 @@ function Onboarding() {
                 Here’s your profile. You can always adjust any answer in the
                 dashboard.
               </p>
+              {error && <p role="alert">{error}</p>}
               <dl>
                 {questions.map((item, index) => (
                   <div key={item.id}>
@@ -381,14 +406,10 @@ function Onboarding() {
               </dl>
               <button
                 className="primary"
-                onClick={async () => {
-                  if (fromGoogle) {
-                    await supabase.auth.updateUser({ data: { onboarded: true } })
-                  }
-                  navigate('/dashboard', { state: { answers } })
-                }}
+                disabled={saving || !session || !profileLoaded}
+                onClick={saveProfile}
               >
-                Confirm my answers
+                {saving ? 'Saving…' : 'Confirm my answers'}
               </button>
             </div>
           ) : (
@@ -458,7 +479,14 @@ function Onboarding() {
                           type="button"
                           className={units[q.id] === unit ? 'active' : ''}
                           aria-pressed={units[q.id] === unit}
-                          onClick={() => setUnits({ ...units, [q.id]: unit })}
+                          onClick={() => {
+                            if (unit !== units[q.id] && answers[q.id] !== '' && answers[q.id] != null) {
+                              const factor = q.id === 'height' ? 2.54 : 0.45359237
+                              const converted = Number(answers[q.id]) * (unit === 'cm' || unit === 'kg' ? factor : 1 / factor)
+                              setAnswers({ ...answers, [q.id]: String(Math.round(converted * 100) / 100) })
+                            }
+                            setUnits({ ...units, [q.id]: unit })
+                          }}
                         >
                           {unit}
                         </button>
