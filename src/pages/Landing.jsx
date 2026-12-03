@@ -1,5 +1,5 @@
-import { useRef } from 'react'
-import { signInWithGoogle } from '../supabase'
+import { useRef, useState } from 'react'
+import AuthDialog from './AuthDialog.jsx'
 import '../App.css'
 import './Landing.css'
 
@@ -162,7 +162,7 @@ function TiltTile({ tile }) {
 
 function Landing() {
   const returning = localStorage.getItem('gb_returning') === '1'
-  const signIn = () => signInWithGoogle()
+  const [authMode, setAuthMode] = useState(null)
 
   return (
     <div className="landing-shell">
@@ -177,19 +177,23 @@ function Landing() {
           <button
             type="button"
             className={`${returning ? 'pill-outline' : 'pill-dark'} nav-pill`}
-            onClick={signIn}
+            onClick={() => setAuthMode('signup')}
           >
             Sign up
           </button>
           <button
             type="button"
             className={`${returning ? 'pill-dark' : 'pill-outline'} nav-pill`}
-            onClick={signIn}
+            onClick={() => setAuthMode('signin')}
           >
             Sign in
           </button>
         </nav>
       </header>
+
+      {authMode && (
+        <AuthDialog mode={authMode} onModeChange={setAuthMode} onClose={() => setAuthMode(null)} />
+      )}
 
       <main className="landing-main">
         <MagnetColumn side="left" />

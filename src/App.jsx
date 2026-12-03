@@ -5,6 +5,7 @@ import Onboarding from './pages/Onboarding.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import ShoppingList from './pages/ShoppingList.jsx'
 import AuthCallback from './pages/AuthCallback.jsx'
+import ResetPassword from './pages/ResetPassword.jsx'
 import PriorWastes from './pages/PriorWastes.jsx'
 import Recipes from './pages/Recipes.jsx'
 import Settings from './pages/Settings.jsx'
@@ -23,6 +24,7 @@ function PageRoutes({ location }) {
       <Route path="/onboarding" element={<Onboarding key={session?.user?.id || 'signed-out'} />} />
       <Route path="/dashboard" element={session ? <Dashboard key={session.user.id} /> : <Navigate to="/" replace />} />
       <Route path="/auth/callback" element={<AuthCallback />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/shoppinglist" element={<ShoppingList/>}/>
       <Route path="/priorwastes" element={session ? <PriorWastes key={session.user.id} /> : <Navigate to="/" replace />} />
       <Route path="/recipes" element={session ? <Recipes /> : <Navigate to="/" replace />} />
@@ -41,7 +43,7 @@ function App() {
   const { session, error } = useAuth()
 
   useEffect(() => {
-    if (session && location.pathname === '/') navigate('/dashboard', { replace: true })
+    if (session && location.pathname === '/') navigate('/auth/callback', { replace: true })
   }, [session, location.pathname, navigate])
 
   useEffect(() => {

@@ -1,0 +1,110 @@
+.auth-dialog {
+  width: min(380px, calc(100vw - 32px));
+  box-sizing: border-box;
+  margin: auto;
+  padding: 32px 28px 24px;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: #14241c;
+  text-align: left;
+}
+
+.auth-dialog::backdrop {
+  background: rgba(20, 36, 28, 0.45);
+}
+
+.auth-dialog h2 {
+  margin: 0 0 20px;
+  font-size: 22px;
+}
+
+.auth-dialog button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.auth-dialog .auth-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  border: 0;
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.auth-google,
+.auth-submit {
+  width: 100%;
+  padding: 11px 16px;
+  border: 2px solid #1e4d3a;
+  border-radius: 999px;
+}
+
+.auth-google {
+  background: #fff;
+  color: #1e4d3a;
+}
+
+.auth-submit {
+  background: #1e4d3a;
+  color: #fff;
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.auth-divider {
+  margin: 18px 0;
+  color: #6b7a66;
+  font-size: 13px;
+  text-align: center;
+}
+
+.auth-dialog label {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+
+.auth-dialog input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid #c9d5c4;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.auth-error,
+.auth-notice {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.auth-error {
+  color: #a32f2f;
+}
+
+.auth-switch {
+  margin: 16px 0 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+.auth-dialog .auth-switch button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1e4d3a;
+  text-decoration: underline;
+}
+
+.auth-page {
+  margin: 80px auto;
+}
