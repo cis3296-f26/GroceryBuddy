@@ -9,7 +9,7 @@ import ResetPassword from './pages/ResetPassword.jsx'
 import PriorWastes from './pages/PriorWastes.jsx'
 import Recipes from './pages/Recipes.jsx'
 import Settings from './pages/Settings.jsx'
-import { useAuth } from './supabase'
+import { takeAuthArrival, useAuth } from './supabase'
 import './App.css'
 
 const PAGE_ORDER = ['/', '/onboarding', '/dashboard']
@@ -43,7 +43,10 @@ function App() {
   const { session, error } = useAuth()
 
   useEffect(() => {
-    if (session && location.pathname === '/') navigate('/auth/callback', { replace: true })
+    // A saved session alone stays on the landing page, so Sign up / Sign in always ask.
+    if (!session) return
+    const destination = takeAuthArrival()
+    if (destination && location.pathname === '/') navigate(destination, { replace: true })
   }, [session, location.pathname, navigate])
 
   useEffect(() => {
