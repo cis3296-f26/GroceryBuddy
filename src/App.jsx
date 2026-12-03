@@ -41,7 +41,7 @@ function App() {
   const { session, error } = useAuth()
 
   useEffect(() => {
-    if (session && location.pathname === '/') navigate('/dashboard', { replace: true })
+    if (session && location.pathname === '/') navigate('/auth/callback', { replace: true })
   }, [session, location.pathname, navigate])
 
   useEffect(() => {

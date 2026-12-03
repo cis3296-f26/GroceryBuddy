@@ -29,7 +29,7 @@ function AuthCallback() {
         } else {
           navigate('/onboarding', {
             replace: true,
-            state: { googleName: firstName },
+            state: firstName ? { googleName: firstName } : undefined,
           })
         }
       })
