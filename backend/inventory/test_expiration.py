@@ -3,6 +3,7 @@ from datetime import date  # for making test dates
 from django.contrib.auth import get_user_model  # Django's built-in user
 from django.core.management import call_command  # lets a test run manage.py commands
 from django.test import TestCase  # each test gets its own empty test database
+from rest_framework.test import APIClient
 
 from .models import GroceryItem  # the grocery table
 from .services.expiration import (  # the code we are testing
@@ -124,3 +125,30 @@ class ExpirationTests(TestCase):
         self.make_item("Milk")  # no date -> Good for Now
         summary = dashboard_summary(GroceryItem.objects.filter(user=self.user), TODAY)
         self.assertEqual(summary, {"useToday": 1, "useSoon": 1, "goodForNow": 1, "pastEstimate": 0, "total": 3})
+
+
+class UseByAPITests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username="kim", password="test")
+        self.client = APIClient()
+        self.client.force_authenticate(self.user)
+
+    def add(self, name, **extra):
+        payload = {"name": name, "quantity": 1, "category": "Pantry",
+                   "storage_location": "fridge", "purchase_date": "2026-11-20", **extra}
+        response = self.client.post("/api/inventory/items/", payload)
+        self.assertEqual(response.status_code, 201)
+        return response.data
+
+    def test_estimate_is_returned_but_not_saved(self):
+        data = self.add("spinach")  # works even before seed_foods is run
+        self.assertEqual((data["use_by_date"], data["is_estimate"]), ("2026-11-23", True))
+        self.assertIsNone(data["expiration_date"])
+
+    def test_package_date_wins(self):
+        data = self.add("spinach", expiration_date="2026-12-01")
+        self.assertEqual((data["use_by_date"], data["is_estimate"]), ("2026-12-01", False))
+
+    def test_unknown_food_has_no_date(self):
+        data = self.add("mystery stew")
+        self.assertEqual((data["use_by_date"], data["is_estimate"]), (None, False))

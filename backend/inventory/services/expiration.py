@@ -18,7 +18,19 @@ LABEL_NAMES = {
 USE_SOON_DAYS = 3  # 1 to 3 days left counts as "Use Soon" (same as the dashboard)
 
 
-def find_food_type(name):
+def load_food_types():
+    """All foods keyed by lowercase name, so a list of groceries needs only one query."""
+    foods = list(FoodType.objects.all())
+    if not foods:  # seed_foods was never run here, so use its list without saving it
+        from inventory.management.commands.seed_foods import FOODS
+
+        foods = [FoodType(name=name, category=category, fridge_days=fridge,
+                          freezer_days=freezer, pantry_days=pantry)
+                 for name, category, fridge, freezer, pantry in FOODS]
+    return {food.name.lower(): food for food in foods}
+
+
+def find_food_type(name, foods=None):
     """Finds the FoodType that matches a grocery name, like "milk" or "potato"."""
     clean_name = name.strip()  # remove extra spaces at the start and end
 
@@ -34,7 +46,10 @@ def find_food_type(name):
         names_to_try.append(clean_name[:-1])  # drop the s: "yogurts" -> "yogurt"
 
     for try_name in names_to_try:  # check each spelling
-        food = FoodType.objects.filter(name__iexact=try_name).first()  # look it up, ignoring capital letters
+        if foods is None:  # look it up, ignoring capital letters
+            food = FoodType.objects.filter(name__iexact=try_name).first()
+        else:  # already loaded
+            food = foods.get(try_name.lower())
         if food is not None:  # found a match
             return food
     return None  # we don't know this food
@@ -51,12 +66,12 @@ def shelf_life_days(food_type, storage_location):
     return None  # unknown storage place
 
 
-def get_use_by_date(item):
+def get_use_by_date(item, foods=None):
     """Returns (use-by date, is it an estimate?). The date is None if we can't tell."""
     if item.expiration_date:  # the student typed the package date
         return item.expiration_date, False  # use it, it's not an estimate
 
-    food_type = find_food_type(item.name)  # look the food up in our shelf-life table
+    food_type = find_food_type(item.name, foods)  # look the food up in our shelf-life table
     if food_type is None:  # not one of our foods
         return None, False
 
