@@ -1,0 +1,34 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "5173"],
+      "port": 5173
+    },
+    {
+      "name": "frontend-signed-out",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "5174", "--strictPort"],
+      "port": 5174
+    },
+    {
+      "name": "backend",
+      "runtimeExecutable": "C:/School/Fall 2026/software design/GroceryBuddy/backend/.venv/Scripts/python.exe",
+      "runtimeArgs": ["C:/Users/abisl/AppData/Local/Temp/claude/s/699959529961/scratchpad/run_backend.py"],
+      "port": 8000
+    },
+    {
+      "name": "comcast-concept",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["C:/proj/trademark/comcast-tech-center/server.py"],
+      "port": 8766
+    },
+    {
+      "name": "building-pipeline",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["C:/proj/trademark/pipeline/server.py"],
+      "port": 8767
+    }  ]
+}
