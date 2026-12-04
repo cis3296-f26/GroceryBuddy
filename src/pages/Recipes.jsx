@@ -22,7 +22,7 @@ function Recipes() {
         setExpiring(
           items
             .filter(item => item.quantity > 0 && URGENT[freshness(item)])
-            .sort((a, b) => a.expiration_date.localeCompare(b.expiration_date)),
+            .sort((a, b) => (a.use_by_date || a.expiration_date).localeCompare(b.use_by_date || b.expiration_date)),
         )
       })
       .catch(() => {})

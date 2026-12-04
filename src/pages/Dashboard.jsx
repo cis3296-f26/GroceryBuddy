@@ -136,7 +136,7 @@ function Dashboard() {
                   <h3>{item.name}</h3>
                   <p>{item.storage_location} · {item.category} · Quantity: {item.quantity}</p>
                   <p>Purchased: {item.purchase_date}</p>
-                  <p>{item.expiration_date ? `Expires: ${item.expiration_date}` : 'Expiration date not set'}</p>
+                  <p>{item.expiration_date ? `Expires: ${item.expiration_date}` : item.is_estimate ? `Use by about ${item.use_by_date} (estimate)` : 'No use-by date'}</p>
                 </div>
               </div>
               <div className="dash-card-actions">

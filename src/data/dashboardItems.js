@@ -13,9 +13,10 @@ export function localDate(now = new Date()) {
 }
 
 export function freshness(item, today = localDate()) {
-  if (!item.expiration_date) return 'goodForNow'
+  const useBy = item.use_by_date || item.expiration_date
+  if (!useBy) return 'goodForNow'
   // Calendar-day arithmetic avoids timezone offsets and daylight-saving transitions.
-  const days = (Date.parse(item.expiration_date) - Date.parse(today)) / 86400000
+  const days = (Date.parse(useBy) - Date.parse(today)) / 86400000
   if (days < 0) return 'pastEstimate'
   if (days === 0) return 'useToday'
   if (days <= 3) return 'useSoon'
