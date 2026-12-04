@@ -20,6 +20,8 @@
 }
 
 .landing-header {
+  border-bottom: 0;
+  gap: 0;
   flex: none;
   height: calc(88 * var(--s));
   display: flex;
@@ -94,6 +96,9 @@
 }
 
 .landing-main {
+  /* Undo the global `main` width cap on wide screens. */
+  max-width: none;
+  margin: 0;
   flex: 1;
   min-height: 0;
   display: grid;
